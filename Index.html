@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Benidorm Events Calendar 2026</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 42px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 12px;
+            border: 2px solid #f0f0f0;
+        }
+        
+        .controls label {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 15px;
+        }
+        
+        .controls select {
+            padding: 10px 15px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            background: white;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 180px;
+        }
+        
+        .controls select:hover {
+            background: #f5f5f5;
+            border-color: #764ba2;
+        }
+        
+        .controls select:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        
+        .legend {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .legend-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+        
+        .legend-dot.city { background: #FF6B6B; }
+        .legend-dot.region { background: #4ECDC4; }
+        .legend-dot.state { background: #FFD93D; }
+        
+        .calendar-wrapper {
+            display: none;
+        }
+        
+        .calendar-wrapper.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .month-card {
+            border: 2px solid #f0f0f0;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #f9f9f9;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        
+        .month-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+        
+        .month-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 18px;
+            text-align: center;
+        }
+        
+        .month-header h2 {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+        
+        .month-header p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: #ddd;
+            padding: 1px;
+        }
+        
+        .day-header {
+            background: #eee;
+            text-align: center;
+            padding: 10px 6px;
+            font-weight: 700;
+            font-size: 11px;
+            color: #666;
+        }
+        
+        .day-cell {
+            background: white;
+            min-height: 95px;
+            padding: 7px;
+            position: relative;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            overflow: hidden;
+        }
+        
+        .day-cell:hover {
+            background: #f5f5f5;
+        }
+        
+        .day-cell.other-month {
+            background: #fafafa;
+        }
+        
+        .day-cell.other-month .day-number {
+            color: #ccc;
+        }
+        
+        .day-number {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 4px;
+            font-size: 13px;
+        }
+        
+        .events-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        
+        .event {
+            padding: 3px 4px;
+            border-radius: 3px;
+            font-size: 9px;
+            font-weight: 600;
+            color: white;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+            line-height: 1.2;
+        }
+        
+        .event:hover {
+            transform: scale(1.02);
+        }
+        
+        .event.city { background: #FF6B6B; }
+        .event.region { background: #4ECDC4; }
+        .event.state { background: #FFD93D; color: #333; }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.2s ease;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 35px;
+            border-radius: 14px;
+            max-width: 550px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 25px;
+        }
+        
+        .modal-header h3 {
+            color: #333;
+            font-size: 24px;
+            flex: 1;
+            margin-right: 15px;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .close-btn:hover {
+            color: #333;
+        }
+        
+        .event-detail {
+            margin-bottom: 18px;
+        }
+        
+        .event-detail strong {
+            color: #667eea;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 6px;
+        }
+        
+        .event-detail-text {
+            color: #666;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .badge.city { background: #FFE5E5; color: #FF6B6B; }
+        .badge.region { background: #E5F9F7; color: #4ECDC4; }
+        .badge.state { background: #FFFAE5; color: #FFD93D; }
+        
+        .info-box {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 13px;
+            color: #555;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 28px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .controls select {
+                width: 100%;
+            }
+            
+            .day-cell {
+                min-height: 75px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎉 Benidorm Events Calendar 2026</h1>
+            <p class="subtitle">Complete guide to festivals, celebrations & public holidays throughout the year</p>
+        </header>
+        
+        <div class="controls">
+            <label for="monthSelector">📅 Select Month:</label>
+            <select id="monthSelector">
+                <option value="0">January</option>
+                <option value="1">February</option>
+                <option value="2">March</option>
+                <option value="3">April</option>
+                <option value="4">May</option>
+                <option value="5">June</option>
+                <option value="6">July</option>
+                <option value="7">August</option>
+                <option value="8">September</option>
+                <option value="9">October</option>
+                <option value="10">November</option>
+                <option value="11">December</option>
+            </select>
+        </div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-dot city"></div>
+                <span>City Festival</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot region"></div>
+                <span>Regional (Alicante)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot state"></div>
+                <span>State Holiday (CV)</span>
+            </div>
+        </div>
+        
+        <div id="calendar"></div>
+    </div>
+    
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle"></h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+    
+    <script>
+        const events = {
+            '2026-01-01': [{ name: 'New Year\'s Day', type: 'state', description: 'National public holiday. A calm family-friendly start to the year. Many businesses closed.' }],
+            '2026-01-05': [{ name: 'Cabalgata de Reyes (Three Kings Parade)', type: 'city', time: '~18:00', description: 'One of the most magical nights of the year. Colorful parade through the streets from Parque de Elche, traveling up Av. de los Almendros and Ruzafa to Town Hall. Children receive candy and gifts from floats. Parade ends with spectacular fireworks display.' }],
+            '2026-01-06': [{ name: 'Epiphany / Three Kings Day', type: 'state', description: 'National public holiday. Family gatherings, gift-giving, and traditional Roscón de Reyes cake with hidden surprises inside.' }],
+            '2026-01-10': [{ name: 'Coronación Reinas FMP\'26', type: 'city', description: 'Official presentation and coronation of the Queens of Benidorm\'s Major Patron Saint Festivities. Formal ceremony with Queens Court of Honor.' }],
+            '2026-01-17': [{ name: 'Sant Antoni Festival (begins)', type: 'city', description: 'Traditional animal blessing festival celebrated across the region. Events in l\'Horta neighborhood at Ermita de Sanz.' }],
+            '2026-01-19': [{ name: 'Sant Antoni Festival (ends)', type: 'city', time: 'Evening', description: 'Bonfires, fireworks, music, and traditional celebrations in honor of Saint Anthony of Animals. Blessing of animals and bread. High Mass on Sunday.' }],
+            '2026-02-06': [{ name: 'TapaFest 2026 (begins)', type: 'city', description: 'Official tapas competition linked to Benidorm Fest. Low-season cultural event with food tastings, competitions, and celebrations.' }],
+            '2026-02-10': [{ name: 'Benidorm Fest 2026 - 1st Semi-final', type: 'city', time: '~19:00', description: 'First semi-final of Spain\'s major music competition. 9 artists compete. Held at Palau d\'Esports l\'Illa. Voting by professional jury, demographic panel, and public televote.' }],
+            '2026-02-12': [{ name: 'Benidorm Fest 2026 - 2nd Semi-final', type: 'city', time: '~19:00', description: 'Second semi-final of Spain\'s major music competition. 9 artists compete. Held at Palau d\'Esports l\'Illa. Special guest performances by Abraham Mateo and Luz Casal.' }],
+            '2026-02-14': [{ name: 'Benidorm Fest 2026 - Grand Final', type: 'city', time: '~19:00', description: 'Grand Final with 12 finalists competing for the Crystal Microphone and €150,000 prize. Held at Palau d\'Esports l\'Illa. Special performances by past winners. Falls on Valentine\'s Day - perfect romantic getaway weekend!' }],
+            '2026-02-15': [{ name: 'TapaFest 2026 (ends)', type: 'city', description: 'End of tapas competition. Cultural celebrations throughout the city.' }],
+            '2026-02-21': [{ name: 'Carnaval 2026', type: 'city', time: '10:30 (children), 21:00 (adults)', description: 'Children\'s parade departs 10:30 from Calle Escuelas. Adult parade begins 21:00 from Calle Venus. Both end at Plaza del Ayuntamiento with music, prizes for best costumes, and carnival celebrations in marquee.' }],
+            '2026-02-24': [{ name: 'Entierro de la Sardina (Burial of the Sardine)', type: 'city', time: '~21:30', description: 'Traditional symbolic end of Carnival season. Procession from Plaza Mayor to Poniente Beach with mock funeral atmosphere. Carnival officially ends with this unique Spanish tradition.' }],
+            '2026-03-01': [{ name: 'Fallas Paella Meals', type: 'city', description: 'Traditional paella dinners begin across the city. Part of Fallas festival celebrations.' }],
+            '2026-03-16': [{ name: 'Conmemoración Hallazgo de la Virgen (Finding of the Virgin)', type: 'city', description: 'Religious celebration marking the finding of the Virgin of Suffrage. Main activity includes procession of the Virgin image at church doors.' }],
+            '2026-03-16': [{ name: 'Benidorm Fallas 2026 (begins)', type: 'city', description: 'UNESCO-honored Valencian festival. Enormous monuments (ninots) made of cardboard and wood are erected. Three Falles throughout the city: Centre Falla, Els Tolls Falla, Rincón de Loix Falla with 6 monuments total.' }],
+            '2026-03-17': [{ name: 'Benidorm Fallas (Day 2)', type: 'city', description: 'Daily mascletàs (loud firecracker displays), street parades, bands, and floral offerings to the Virgin throughout Benidorm.' }],
+            '2026-03-18': [{ name: 'Benidorm Fallas (Day 3)', type: 'city', description: 'Continued celebrations with mascletàs, parades, music, and traditional Fallas activities across all three fiesta zones.' }],
+            '2026-03-19': [{ name: 'Benidorm Fallas (finale) & San José (Saint Joseph\'s Day)', type: 'state', description: 'CREMÀ begins at midnight - spectacular burning of all ninot (puppet) monuments in flames. Main national holiday in Valencian Community. Fallas come to spectacular fiery end.' }],
+            '2026-03-29': [{ name: 'Semana Santa / Holy Week (begins)', type: 'city', time: '~11:00', description: 'Palm Sunday - Official start of Holy Week. Palm blessings and processions in churches. Traditional religious ceremonies throughout the Old Town. Mild spring weather brings families and tourists.' }],
+            '2026-04-02': [{ name: 'Semana Santa - Holy Thursday', type: 'city', time: '~19:00', description: 'Evening masses at multiple parishes including San Juan Bautista, San Jaime, and El Buen Pastor. Processions and Way of the Cross activities.' }],
+            '2026-04-03': [{ name: 'Semana Santa - Good Friday (Viernes Santo)', type: 'state', description: 'State holiday in Valencian Community. Solemn religious ceremonies throughout the day. Major Procession of the Holy Burial beginning ~20:30 through Old Town with brotherhoods and floats.' }],
+            '2026-04-05': [{ name: 'Semana Santa - Easter Sunday (Domingo de Pascua)', type: 'city', time: '~8:00', description: 'Procession of the Encounter (Encuentro) celebrating Christ\'s Resurrection. Moving ceremony beginning at San Jaime church. Family celebrations and beach time with perfect spring weather.' }],
+            '2026-04-06': [{ name: 'Easter Monday (Lunes de Pascua)', type: 'state', description: 'State holiday in Valencian Community. Continuation of Easter celebrations.' }],
+            '2026-04-05': [{ name: 'La Mona', type: 'city', description: 'Easter Monday tradition. Families share the traditional Mona de Pascua (Easter bread) with eggs and sweet decorations. Popular picnic gatherings and celebrations.' }],
+            '2026-04-16': [{ name: 'Santa Faz Festival', type: 'city', description: 'Celebration of Benidorm\'s patron saint tradition. Religious processions in Old Town with traditional pilgrimages. Flowers and local customs honoring the Holy Face.' }],
+            '2026-04-17': [{ name: 'Mig Any Moros y Cristianos (begins)', type: 'city', description: 'Mid-year celebration of the Moors and Christians tradition. Preliminary parade and festivities honoring this historic fiesta.' }],
+            '2026-04-19': [{ name: 'Mig Any Moros y Cristianos (ends)', type: 'city', description: 'Continuation of mid-year Moors and Christians celebrations with parades and reenactments.' }],
+            '2026-04-24': [{ name: 'Acampada / Penyes Assembly (begins)', type: 'city', description: 'Week-long camping and assembly of peña groups (local fiesta associations). Community gathering with 5,000+ participants. Music, food, and fellowship.' }],
+            '2026-04-26': [{ name: 'Acampada (ends)', type: 'city', description: 'End of penyes camping week. Major social and cultural assembly bringing together Benidorm\'s fiesta community.' }],
+            '2026-04-30': [{ name: 'Festa de la Creu / Holy Cross Festival (begins)', type: 'city', description: 'Traditional celebration with decorated crosses, flowers, and processions across neighborhoods.' }],
+            '2026-05-01': [{ name: 'Labour Day & Festa de la Creu (main day)', type: 'state', time: '~8:00', description: 'National public holiday combined with Holy Cross Festival. Begins with early church bells at 8:00 AM. Pilgrimage to Benidorm Cross (La Creu). Mass and floral offerings. Relaxing family day.' }],
+            '2026-05-03': [{ name: 'Festa de la Creu (ends)', type: 'city', description: 'Final day of Holy Cross Festival with music, decorations, and traditional celebrations.' }],
+            '2026-05-08': [{ name: 'Mercado Medieval / Medieval Market (begins)', type: 'city', description: 'Three-day medieval market fair. Craft vendors, traditional foods, musicians, and period costumes throughout the city.' }],
+            '2026-05-09': [{ name: 'Carta Pobla & Medieval Market', type: 'city', description: 'Celebration of Benidorm\'s founding charter (Carta Poblament). Medieval market continues with full festivities.' }],
+            '2026-05-10': [{ name: 'Mercado Medieval (ends)', type: 'city', description: 'Final day of medieval market with full city participation.' }],
+            '2026-05-15': [{ name: 'San Isidro Festival (begins)', type: 'city', description: 'Saint Isidore festival honoring the patron saint of farmers and workers. Traditional celebrations and open-air gatherings.' }],
+            '2026-05-17': [{ name: 'San Isidro Festival (ends)', type: 'city', description: 'End of San Isidro celebrations.' }],
+            '2026-06-19': [{ name: 'Fogueres de Sant Joan / Bonfires of Saint John (begins)', type: 'city', description: 'Week-long summer celebration. Huge cardboard and wood monuments built throughout city. Main bonfires at La Cala, El Campo, and El Mercado. Queens (Belleas del Foc) in traditional Alicante costumes.' }],
+            '2026-06-23': [{ name: 'Noche de San Juan / San Juan Night (Verbena)', type: 'city', time: '~23:00 (bonfire ignition)', description: '⭐ One of the most special nights of the year on Benidorm\'s beaches. Traditional bonfires ignited around midnight. Parade of Beauties of Fire (Belleas del Foc) in floral traditional costumes. Firecrackers, beach celebrations, and midsummer traditions. Swimming in sea for luck!' }],
+            '2026-06-24': [{ name: 'San Juan Holiday (Regional)', type: 'state', description: 'NEW: Official state holiday across entire Valencian Community (as of 2026). Regional recognition of the Fogueres tradition.' }],
+            '2026-06-24': [{ name: 'Fogueres de Sant Joan - Cremà / Burning', type: 'city', time: 'Late night', description: 'Spectacular climax of the festival. Giant ninots (monuments) burned in spectacular fires. Three burning ceremonies at different times so all can be seen. Final day of week-long celebration.' }],
+            '2026-07-15': [{ name: 'Festes Virgen del Carmen / Virgin of Carmen Festival (begins)', type: 'city', description: 'Maritime tradition honoring the patron saint of fishermen and sailors. Marquee erected at port with concerts. Flowers and processions by sea.' }],
+            '2026-07-19': [{ name: 'Festes Virgen del Carmen (ends)', type: 'city', description: 'End of Virgin of Carmen maritime celebrations with final processions and ceremonies at port.' }],
+            '2026-07-25': [{ name: 'San Jaime / Saint James Day', type: 'city', time: '20:00 (mass), evening (verbena)', description: 'Celebration of Benidorm\'s patron saint (Apostle James). Mass at 20:00 at San Jaime church. Huge open-air celebration (verbena) with orchestra, reduced bar prices, music until dawn. Traditional castle of fireworks illuminates the city.' }],
+            '2026-08-15': [{ name: 'Asunción de la Virgen / Assumption of Mary', type: 'state', description: 'National and regional state holiday. Religious celebrations honoring the Virgin Mary.' }],
+            '2026-08-18': [{ name: 'Sant Roc Festival', type: 'city', description: 'Local saint celebration. Various peña verbenas and open-air celebrations throughout the city.' }],
+            '2026-09-01': [{ name: 'Benidorm Pride 2026 (begins)', type: 'city', description: 'Week-long LGBTQ+ celebration with events throughout Benidorm. Main focus on Levante/Rincón de Loix area with over 30 welcoming bars. Old Town "gay village" is center of action.' }],
+            '2026-09-05': [{ name: 'Benidorm Pride (Pride Parade Day)', type: 'city', time: 'Afternoon/Evening', description: 'Spectacular Levante Beach Parade - Europe\'s largest LGBTQ+ celebration on beach. Thousands of participants in colorful costumes. Street parties, DJ sets, and celebrations throughout the city.' }],
+            '2026-09-06': [{ name: 'Benidorm Pride (ends)', type: 'city', description: 'Final day of Pride week celebrations. Peak crowds, road closures, accommodation fills fast. Unforgettable international party atmosphere.' }],
+            '2026-09-25': [{ name: 'Fiestas Barrio Imalsa II (begins)', type: 'city', description: 'Neighborhood festival in Imalsa neighborhood.' }],
+            '2026-09-27': [{ name: 'Fiestas Barrio Imalsa II (ends)', type: 'city', description: 'End of neighborhood celebrations.' }],
+            '2026-10-01': [{ name: 'Moros y Cristianos 2026 (begins)', type: 'city', description: 'Spectacular historical fiesta reenacting the Christian Reconquista. Filàs (battalions) in magnificent medieval costumes take over streets. Mock battles with gunpowder explosions, orchestras, and historical pageantry.' }],
+            '2026-10-04': [{ name: 'Moros y Cristianos (ends)', type: 'city', description: 'Final day of 4-day spectacular fiesta with continued medieval battles and celebrations. One of Benidorm\'s most visually stunning events.' }],
+            '2026-10-09': [{ name: 'Día de la Comunitat Valenciana', type: 'state', description: 'Regional holiday celebrating Valencian Community. Commemorates arrival of King James I. Falls on Friday - creates long weekend. Regional celebrations and ceremonies.' }],
+            '2026-10-11': [{ name: 'Fira Productes de la Terra (begins)', type: 'city', description: 'Earth Products Fair (9-11 Oct) showcasing local regional products.' }],
+            '2026-10-12': [{ name: 'Fiesta Nacional de España / Spain\'s National Day', type: 'state', description: 'National public holiday with nationwide celebrations honoring Spain.' }],
+            '2026-10-24': [{ name: 'Día de les Penyes', type: 'city', description: 'Benidorm peña culture celebration day. Prelude to November Patronales. Honors the local fiesta groups that are the heart of Benidorm\'s identity.' }],
+            '2026-11-01': [{ name: 'Todos los Santos / All Saints\' Day', type: 'state', description: 'National public holiday honoring all saints. Religious observances and family gatherings.' }],
+            '2026-11-06': [{ name: 'Fiestas Mayores Patronales (begins)', type: 'city', time: 'All day/Evening', description: '⭐⭐⭐ BENIDORM\'S BIGGEST FESTIVAL OF THE YEAR! Honors Virgen del Sufragio & San Jaime. Entrada de Peñas (parade of local associations), floral offerings at Poniente Beach, concerts, correfocs (fire runs), massive fireworks. Peña culture dominates with decorated streets, flags, live music all night. Recinto ferial (fairground) opens. 5-day full-city energy. THIS IS THE LOCAL BENIDORM EXPERIENCE!' }],
+            '2026-11-08': [{ name: 'Fiestas Mayores Patronales (Day 2)', type: 'city', description: 'Continued celebrations: parades, concerts, comedy parade (political satire), correfocs, and spectacular fireworks displays across the city.' }],
+            '2026-11-11': [{ name: 'Fiestas Mayores Patronales (ends)', type: 'city', description: 'Final day of patronales with massive fireworks castle finale at Poniente Beach.' }],
+            '2026-11-12': [{ name: 'Benidorm Fancy Dress Party', type: 'city', description: 'Thursday after Patronales. Europe\'s largest fancy dress party with thousands in colorful costumes. Levante area, British Square, and Gerona-Mallorca streets. Incredible costumes, brilliant atmosphere.' }],
+            '2026-11-28': [{ name: 'Inauguración Plaza Navidad / Christmas Square Opening', type: 'city', description: 'Official opening of Christmas square and holiday decorations. Marks beginning of Christmas season festivities in Benidorm.' }],
+            '2026-12-06': [{ name: 'Día de la Constitución / Constitution Day', type: 'state', description: 'National public holiday celebrating Spain\'s Constitution.' }],
+            '2026-12-08': [{ name: 'Inmaculada Concepción / Immaculate Conception', type: 'state', description: 'National state holiday. Religious observance throughout Spain.' }],
+            '2026-12-25': [{ name: 'Navidad / Christmas Day', type: 'state', description: 'National public holiday. Family gatherings, traditional meals, and celebrations. Benidorm fully decorated with lights and holiday spirit.' }],
+            '2026-12-31': [{ name: 'Fin de Año / New Year\'s Eve', type: 'city', time: 'Evening', description: 'Celebrations throughout Benidorm. Gala dinners, street parties, and the traditional Spanish ritual of eating 12 grapes at midnight to welcome the New Year!' }],
+        };
+        
+        const months = [
+            { num: 1, name: 'January', days: 31 },
+            { num: 2, name: 'February', days: 28 },
+            { num: 3, name: 'March', days: 31 },
+            { num: 4, name: 'April', days: 30 },
+            { num: 5, name: 'May', days: 31 },
+            { num: 6, name: 'June', days: 30 },
+            { num: 7, name: 'July', days: 31 },
+            { num: 8, name: 'August', days: 31 },
+            { num: 9, name: 'September', days: 30 },
+            { num: 10, name: 'October', days: 31 },
+            { num: 11, name: 'November', days: 30 },
+            { num: 12, name: 'December', days: 31 }
+        ];
+        
+        function getFirstDayOfMonth(month, year) {
+            return new Date(year, month - 1, 1).getDay();
+        }
+        
+        function daysInMonth(month, year) {
+            return new Date(year, month, 0).getDate();
+        }
+        
+        function getEventsForDate(day, month, year) {
+            const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            return events[dateStr] || [];
+        }
+        
+        function renderMonth(monthIndex) {
+            const month = months[monthIndex];
+            const calendar = document.getElementById('calendar');
+            calendar.innerHTML = '';
+            
+            const monthCard = document.createElement('div');
+            monthCard.className = 'month-card';
+            
+            const header = document.createElement('div');
+            header.className = 'month-header';
+            header.innerHTML = `<h2>${month.name}</h2><p>2026</p>`;
+            
+            const daysGrid = document.createElement('div');
+            daysGrid.className = 'calendar-grid';
+            
+            const dayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            dayHeaders.forEach(d => {
+                const dayHeader = document.createElement('div');
+                dayHeader.className = 'day-header';
+                dayHeader.textContent = d;
+                daysGrid.appendChild(dayHeader);
+            });
+            
+            const firstDay = getFirstDayOfMonth(month.num, 2026);
+            const totalDays = daysInMonth(month.num, 2026);
+            
+            // Previous month's days (grayed out)
+            const prevMonth = month.num === 1 ? 12 : month.num - 1;
+            const prevMonthDays = daysInMonth(prevMonth, month.num === 1 ? 2025 : 2026);
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const dayCell = document.createElement('div');
+                dayCell.className = 'day-cell other-month';
+                dayCell.innerHTML = `<div class="day-number">${prevMonthDays - i}</div>`;
+                daysGrid.appendChild(dayCell);
+            }
+            
+            // Current month days
+            for (let day = 1; day <= totalDays; day++) {
+                const dayCell = document.createElement('div');
+                dayCell.className = 'day-cell';
+                
+                const dayNumber = document.createElement('div');
+                dayNumber.className = 'day-number';
+                dayNumber.textContent = day;
+                dayCell.appendChild(dayNumber);
+                
+                const dayEvents = getEventsForDate(day, month.num, 2026);
+                if (dayEvents.length > 0) {
+                    const eventsList = document.createElement('div');
+                    eventsList.className = 'events-list';
+                    dayEvents.forEach(evt => {
+                        const eventDiv = document.createElement('div');
+                        eventDiv.className = `event ${evt.type}`;
+                        eventDiv.textContent = evt.name;
+                        eventDiv.onclick = (e) => {
+                            e.stopPropagation();
+                            openModal(evt);
+                        };
+                        eventsList.appendChild(eventDiv);
+                    });
+                    dayCell.appendChild(eventsList);
+                }
+                
+                daysGrid.appendChild(dayCell);
+            }
+            
+            // Next month's days (grayed out)
+            const cellsNeeded = 42 - (firstDay + totalDays);
+            for (let day = 1; day <= cellsNeeded; day++) {
+                const dayCell = document.createElement('div');
+                dayCell.className = 'day-cell other-month';
+                dayCell.innerHTML = `<div class="day-number">${day}</div>`;
+                daysGrid.appendChild(dayCell);
+            }
+            
+            monthCard.appendChild(header);
+            monthCard.appendChild(daysGrid);
+            calendar.appendChild(monthCard);
+        }
+        
+        function openModal(event) {
+            const modal = document.getElementById('modal');
+            const title = document.getElementById('modalTitle');
+            const body = document.getElementById('modalBody');
+            
+            title.textContent = event.name;
+            
+            let html = '';
+            if (event.time) {
+                html += `<div class="event-detail"><strong>Time:</strong><span class="event-detail-text">${event.time}</span></div>`;
+            }
+            html += `<div class="event-detail"><strong>Description:</strong><div class="event-detail-text">${event.description}</div></div>`;
+            html += `<span class="badge ${event.type}">${event.type === 'city' ? 'City Festival' : event.type === 'region' ? 'Regional Event' : 'State Holiday'}</span>`;
+            
+            if (event.type === 'state') {
+                html += `<div class="info-box">📌 Public holiday - Many businesses may be closed. Bars, restaurants, and hotels usually remain open.</div>`;
+            }
+            
+            body.innerHTML = html;
+            modal.classList.add('active');
+        }
+        
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.remove('active');
+        }
+        
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target.id === 'modal') closeModal();
+        });
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+        
+        document.getElementById('monthSelector').addEventListener('change', (e) => {
+            renderMonth(parseInt(e.target.value));
+        });
+        
+        // Initialize with January
+        renderMonth(0);
+    </script>
+</body>
+</html>
